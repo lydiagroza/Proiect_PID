@@ -208,7 +208,9 @@
             <MenuItem Header="Morphological operations"
                       Background="{Binding Path=Theme.MenuItemBackgroundColor}"
                       Foreground="{Binding Path=Theme.MenuItemForegroundColor}">
-
+                <MenuItem Header="Region Filling"
+                          Command="{Binding Path=MenuCommands.RegionFillingCommand}"
+                          Classes="bothCanvasesMenuItem"/>
             </MenuItem>
 
             <MenuItem Header="Geometric transformations"

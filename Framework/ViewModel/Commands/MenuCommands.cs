@@ -854,6 +854,55 @@ namespace Framework.ViewModel.Commands
         
 
         #region Morphological operations
+
+        #region Region filling
+        private ICommand _regionFillingCommand;
+        public ICommand RegionFillingCommand
+        {
+            get
+            {
+                if (_regionFillingCommand == null)
+                    _regionFillingCommand = new RelayCommand(RegionFilling);
+                return _regionFillingCommand;
+            }
+        }
+
+        private void RegionFilling(object parameter)
+        {
+            if (!IsImageLoaded())
+                return;
+
+            if (GrayInitialImage == null)
+            {
+                MessageBox.Show("Region filling works only on grayscale (binary) images!");
+                return;
+            }
+
+            if (MouseClickCollection.Count == 0)
+            {
+                MessageBox.Show("Please select the seeds first (left click inside the regions)!");
+                return;
+            }
+
+            var canvases = (object[])parameter;
+            var initialCanvas = canvases[0] as Canvas;
+
+            ClearProcessedCanvas(canvases[1]);
+            RemoveUiElements<Avalonia.Controls.Shapes.Ellipse>(initialCanvas);
+
+            var seeds = new List<System.Drawing.Point>();
+            foreach (Point click in MouseClickCollection)
+            {
+                seeds.Add(new System.Drawing.Point((int)click.X, (int)click.Y));
+
+                var dot = DrawEllipse(initialCanvas, click, 4, 4, 1, Brushes.Red, ScaleValue);
+                dot.Fill = Brushes.Red;
+            }
+
+            GrayProcessedImage = MorphologicalOperations.RegionFilling(GrayInitialImage, seeds);
+        }
+        #endregion
+
         #endregion
 
         #region Geometric transformations
